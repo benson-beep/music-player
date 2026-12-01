@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Music Player</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #10101a;
+    color: #f5f5ff;
+    font-family: "Segoe UI", sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 30px 15px;
+}
+
+.app {
+    width: 100%;
+    max-width: 550px;
+    background: #1c1c2b;
+    border: 1px solid #383850;
+    border-radius: 24px;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 0 40px #8b5cf633;
+    margin: auto;
+}
+
+h1 {
+    font-size: 30px;
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+}
+
+.subtitle { color: #aaaac4; margin-top: 0; }
+
+.record {
+    width: 190px;
+    height: 190px;
+    margin: 30px auto;
+    border-radius: 50%;
+    background: repeating-radial-gradient(
+        circle,
+        #29293a 0px,
+        #29293a 4px,
+        #171722 5px,
+        #171722 8px
+    );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: 0 0 30px #8b5cf622;
+    animation: spin 4s linear infinite;
+    animation-play-state: paused;
+}
+
+.record-center {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #c084fc, #7c3aed);
+    border: 5px solid #222231;
+}
+
+.record img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.song-name {
+    font-size: 18px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    margin: 20px 0;
+}
+
+button {
+    background: #8b5cf6;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 5px;
+    transition: background 0.2s, transform 0.2s;
+}
+
+button:hover {
+    background: #a78bfa;
+    transform: translateY(-2px);
+}
+
+.delete-button {
+    background: #39394d;
+    color: #c9c9dc;
+    padding: 9px 12px;
+}
+
+.delete-button:hover {
+    background: #a33b55;
+    color: white;
+}
+
+input[type="file"] {
+    max-width: 100%;
+    color: #c4c4d8;
+    margin: 15px 0;
+}
+
+.hidden-input { display: none; }
+
+audio { display: none; }
+
+.player-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 12px 0 8px;
+}
+
+.player-controls button {
+    min-width: 48px;
+    padding: 12px;
+    font-size: 18px;
+}
+
+#playPauseButton {
+    min-width: 58px;
+    background: #a78bfa;
+    color: #171722;
+    font-size: 20px;
+}
+
+.progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #aaaac4;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+#progressBar {
+    flex: 1;
+    min-width: 0;
+    accent-color: #a78bfa;
+    cursor: pointer;
+}
+
+#status {
+    font-size: 13px;
+    color: #aaaac4;
+    margin-top: 20px;
+}
+
+.divider {
+    height: 1px;
+    background: #383850;
+    margin: 25px 0;
+}
+
+.library-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.library-heading h2 {
+    font-size: 20px;
+    margin: 0;
+}
+
+#songCount {
+    color: #aaaac4;
+    font-size: 13px;
+}
+
+#songList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+}
+
+.song-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #252537;
+    border: 1px solid #383850;
+    border-radius: 12px;
+    padding: 8px;
+}
+
+.song-cover {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: #39394d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: #c4b5fd;
+    font-size: 20px;
+}
+
+.song-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.play-song {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    margin: 0;
+    padding: 10px;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.play-song:hover {
+    background: #35354c;
+    transform: none;
+}
+
+.song-number {
+    color: #aaaac4;
+    min-width: 20px;
+}
+
+.song-text { overflow-wrap: anywhere; }
+
+.empty-library {
+    color: #aaaac4;
+    text-align: center;
+    padding: 20px 10px;
+    font-size: 14px;
+}
+
+@media (max-width: 450px) {
+    .app { padding: 20px 15px; }
+    .record { width: 160px; height: 160px; }
+    .song-row { gap: 5px; }
+    .delete-button { padding: 9px; }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+    <h1>MY MUSIC PLAYER</h1>
+    <p class="subtitle">Your music. Your world.</p>
+
+    <div class="record" id="record">
+        <div class="record-center"></div>
+    </div>
+
+    <p id="songTitle" class="song-name">No song playing</p>
+
+    <audio id="player"></audio>
+
+    <div class="progress-wrap">
+        <span id="currentTime">0:00</span>
+        <input type="range" id="progressBar" min="0" max="1000" value="0"
+               aria-label="Song progress">
+        <span id="duration">0:00</span>
+    </div>
+
+    <div class="player-controls">
+        <button id="previousButton" aria-label="Previous song" title="Previous song">⏮</button>
+        <button id="playPauseButton" aria-label="Play" title="Play or pause">▶</button>
+        <button id="nextButton" aria-label="Next song" title="Next song">⏭</button>
+    </div>
+
+    <div>
+        <button id="shuffleButton">Shuffle</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <input type="file" id="musicFiles" accept="audio/*" multiple>
+
+    <div>
+        <button id="addButton">Add to Library</button>
+    </div>
+
+    <p id="status">Loading library...</p>
+
+    <div class="divider"></div>
+
+    <div class="library-heading">
+        <h2>Your Library</h2>
+        <span id="songCount">0 songs</span>
+    </div>
+
+    <div id="songList">
+        <p class="empty-library">Loading your songs...</p>
+    </div>
+</div>
+
+<script>
+const musicFiles = document.getElementById("musicFiles");
+const addButton = document.getElementById("addButton");
+const shuffleButton = document.getElementById("shuffleButton");
+const status = document.getElementById("status");
+const songTitle = document.getElementById("songTitle");
+const player = document.getElementById("player");
+const record = document.getElementById("record");
+const songList = document.getElementById("songList");
+const songCount = document.getElementById("songCount");
+const progressBar = document.getElementById("progressBar");
+const currentTimeDisplay = document.getElementById("currentTime");
+const durationDisplay = document.getElementById("duration");
+const previousButton = document.getElementById("previousButton");
+const playPauseButton = document.getElementById("playPauseButton");
+const nextButton = document.getElementById("nextButton");
+
+let songs = [];
+let selectedFiles = [];
+let currentSongId = null;
+let currentURL = null;
+
+const request = indexedDB.open("MyMusicLibrary", 1);
+
+request.onupgradeneeded = function(event) {
+    const db = event.target.result;
+    db.createObjectStore("songs", { keyPath: "id" });
+};
+
+request.onsuccess = async function(event) {
+    const db = event.target.result;
+
+    try {
+        songs = await getSongs(db);
+        renderLibrary();
+        updateStatus();
+    } catch (error) {
+        status.textContent = "Could not load your library.";
+    }
+};
+
+request.onerror = function() {
+    status.textContent = "Could not open your library.";
+};
+
+function getSongs(db) {
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction("songs", "readonly");
+        const req = tx.objectStore("songs").getAll();
+
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+    });
+}
+
+function saveSong(db, song) {
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction("songs", "readwrite");
+        tx.objectStore("songs").put(song);
+
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+    });
+}
+
+function deleteSong(db, id) {
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction("songs", "readwrite");
+        tx.objectStore("songs").delete(id);
+
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+    });
+}
+
+function updateStatus() {
+    status.textContent = songs.length + " songs remembered in your library.";
+}
+
+function showArtwork(song) {
+    record.innerHTML = "";
+
+    if (song && song.artwork) {
+        const image = document.createElement("img");
+        image.src = URL.createObjectURL(song.artwork);
+        image.alt = "Album artwork for " + song.name;
+        record.appendChild(image);
+    } else {
+        const center = document.createElement("div");
+        center.className = "record-center";
+        record.appendChild(center);
+    }
+}
+
+function renderLibrary() {
+    songList.innerHTML = "";
+    songCount.textContent =
+        songs.length + (songs.length === 1 ? " song" : " songs");
+
+    if (songs.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty-library";
+        empty.textContent = "Your library is empty. Add some music!";
+        songList.appendChild(empty);
+        return;
+    }
+
+    songs.forEach((song, index) => {
+        const row = document.createElement("div");
+        row.className = "song-row";
+
+        const cover = document.createElement("div");
+        cover.className = "song-cover";
+
+        if (song.artwork) {
+            const image = document.createElement("img");
+            image.src = URL.createObjectURL(song.artwork);
+            image.alt = "Artwork";
+            cover.appendChild(image);
+        } else {
+            cover.textContent = "♪";
+        }
+
+        const playButton = document.createElement("button");
+        playButton.className = "play-song";
+
+        const number = document.createElement("span");
+        number.className = "song-number";
+        number.textContent = index + 1;
+
+        const name = document.createElement("span");
+        name.className = "song-text";
+        name.textContent = song.name;
+
+        playButton.append(number, name);
+        playButton.addEventListener("click", () => playSong(song));
+
+        const artworkButton = document.createElement("button");
+        artworkButton.className = "delete-button";
+        artworkButton.textContent = "Cover";
+        artworkButton.title = "Choose your own artwork";
+
+        const artworkInput = document.createElement("input");
+        artworkInput.type = "file";
+        artworkInput.accept = "image/*";
+        artworkInput.className = "hidden-input";
+
+        artworkButton.addEventListener("click", () => artworkInput.click());
+
+        artworkInput.addEventListener("change", async function() {
+            const imageFile = artworkInput.files[0];
+            if (!imageFile) return;
+
+            try {
+                const updatedSong = { ...song, artwork: imageFile };
+                await saveSong(request.result, updatedSong);
+                songs = await getSongs(request.result);
+
+                if (currentSongId === song.id) showArtwork(updatedSong);
+
+                renderLibrary();
+                updateStatus();
+                status.textContent = "Artwork saved for " + song.name + "!";
+            } catch (error) {
+                status.textContent = "Could not save the artwork.";
+            }
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "Remove";
+
+        deleteButton.addEventListener("click", async function() {
+            try {
+                await deleteSong(request.result, song.id);
+
+                if (currentSongId === song.id) {
+                    player.pause();
+                    player.removeAttribute("src");
+                    player.load();
+
+                    currentSongId = null;
+                    songTitle.textContent = "No song playing";
+                    showArtwork(null);
+                    updateProgress();
+                }
+
+                songs = await getSongs(request.result);
+                renderLibrary();
+                updateStatus();
+            } catch (error) {
+                status.textContent = "Could not remove this song.";
+            }
+        });
+
+        row.append(cover, playButton, artworkInput, artworkButton, deleteButton);
+        songList.appendChild(row);
+    });
+}
+
+function formatTime(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60).toString().padStart(2, "0");
+    return mins + ":" + secs;
+}
+
+function updateProgress() {
+    const duration = player.duration;
+    const current = player.currentTime;
+
+    currentTimeDisplay.textContent = formatTime(current);
+    durationDisplay.textContent = formatTime(duration);
+
+    progressBar.value = Number.isFinite(duration) && duration > 0
+        ? Math.round((current / duration) * 1000)
+        : 0;
+}
+
+function playAdjacentSong(direction) {
+    if (songs.length === 0) {
+        status.textContent = "Add music to your library first!";
+        return;
+    }
+
+    const currentIndex = songs.findIndex(song => song.id === currentSongId);
+    const nextIndex = currentIndex === -1
+        ? (direction > 0 ? 0 : songs.length - 1)
+        : (currentIndex + direction + songs.length) % songs.length;
+
+    playSong(songs[nextIndex]);
+}
+
+async function playSong(song) {
+    try {
+        if (currentURL) URL.revokeObjectURL(currentURL);
+
+        currentURL = URL.createObjectURL(song.data);
+        player.src = currentURL;
+        player.load();
+
+        currentSongId = song.id;
+        songTitle.textContent = song.name;
+        showArtwork(song);
+        updateProgress();
+
+        status.textContent = "Loading " + song.name + "...";
+        await player.play();
+        status.textContent = "Now playing!";
+    } catch (error) {
+        status.textContent = "Playback error: " + error.message;
+    }
+}
+
+musicFiles.addEventListener("change", function() {
+    selectedFiles = Array.from(musicFiles.files);
+    status.textContent = selectedFiles.length + " files selected.";
+});
+
+addButton.addEventListener("click", async function() {
+    if (selectedFiles.length === 0) {
+        status.textContent = "Choose music files first!";
+        return;
+    }
+
+    if (!request.result) {
+        status.textContent = "Your library is still loading.";
+        return;
+    }
+
+    const db = request.result;
+
+    try {
+        for (const file of selectedFiles) {
+            const id = file.name + "|" + file.size + "|" + file.lastModified;
+            const existingSong = songs.find(song => song.id === id);
+
+            await saveSong(db, {
+                id: id,
+                name: file.name,
+                data: file,
+                artwork: existingSong ? existingSong.artwork : null
+            });
+        }
+
+        songs = await getSongs(db);
+        selectedFiles = [];
+        musicFiles.value = "";
+
+        renderLibrary();
+        updateStatus();
+    } catch (error) {
+        status.textContent = "Could not save the songs.";
+    }
+});
+
+shuffleButton.addEventListener("click", function() {
+    if (songs.length === 0) {
+        status.textContent = "Add music to your library first!";
+        return;
+    }
+
+    const song = songs[Math.floor(Math.random() * songs.length)];
+    playSong(song);
+});
+
+previousButton.addEventListener("click", function() {
+    if (player.currentTime > 3) {
+        player.currentTime = 0;
+    } else {
+        playAdjacentSong(-1);
+    }
+});
+
+nextButton.addEventListener("click", () => playAdjacentSong(1));
+
+playPauseButton.addEventListener("click", async function() {
+    if (player.paused) {
+        if (!player.src) {
+            playAdjacentSong(1);
+        } else {
+            try {
+                await player.play();
+            } catch (error) {
+                status.textContent = "Playback error: " + error.message;
+            }
+        }
+    } else {
+        player.pause();
+    }
+});
+
+progressBar.addEventListener("input", function() {
+    if (Number.isFinite(player.duration) && player.duration > 0) {
+        player.currentTime =
+            (Number(progressBar.value) / 1000) * player.duration;
+    }
+});
+
+player.addEventListener("loadedmetadata", updateProgress);
+player.addEventListener("timeupdate", updateProgress);
+
+player.addEventListener("play", function() {
+    playPauseButton.textContent = "⏸";
+    playPauseButton.setAttribute("aria-label", "Pause");
+    record.style.animationPlayState = "running";
+});
+
+player.addEventListener("pause", function() {
+    playPauseButton.textContent = "▶";
+    playPauseButton.setAttribute("aria-label", "Play");
+    record.style.animationPlayState = "paused";
+});
+
+player.addEventListener("ended", function() {
+    record.style.animationPlayState = "paused";
+    playAdjacentSong(1);
+});
+</script>
+</body>
+</html>
